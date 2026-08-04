@@ -18,6 +18,11 @@ jobs:
         if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
         runs-on: ubuntu-22.04
         steps:
+            - name: Harden the runner (Audit all outbound calls)
+              uses: step-security/harden-runner@bf7454d06d71f1098171f2acdf0cd4708d7b5920 # v2.20.0
+              with:
+                egress-policy: audit
+
             - name: Download comparison data
               uses: actions/download-artifact@v4
               with:

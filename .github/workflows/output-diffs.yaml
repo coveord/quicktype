@@ -22,6 +22,11 @@ jobs:
         if: github.event_name == 'push'
         runs-on: ubuntu-22.04
         steps:
+            - name: Harden the runner (Audit all outbound calls)
+              uses: step-security/harden-runner@bf7454d06d71f1098171f2acdf0cd4708d7b5920 # v2.20.0
+              with:
+                egress-policy: audit
+
             - uses: actions/checkout@v4
             - name: Restore exact snapshot
               id: snapshot-cache
@@ -51,6 +56,11 @@ jobs:
         if: github.event_name == 'pull_request'
         runs-on: ubuntu-22.04
         steps:
+            - name: Harden the runner (Audit all outbound calls)
+              uses: step-security/harden-runner@bf7454d06d71f1098171f2acdf0cd4708d7b5920 # v2.20.0
+              with:
+                egress-policy: audit
+
             - name: Restore exact base snapshot
               id: base-cache
               uses: actions/cache/restore@v4
