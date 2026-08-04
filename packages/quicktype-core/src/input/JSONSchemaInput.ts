@@ -23,6 +23,7 @@ import {
 import URI from "urijs";
 
 import { accessorNamesAttributeProducer } from "../attributes/AccessorNames.js";
+import { jsonSchemaOneOfTypeAttributeKind } from "../attributes/JSONSchemaOneOf.js";
 import {
     minMaxAttributeProducer,
     minMaxItemsAttributeProducer,
@@ -1219,6 +1220,11 @@ async function addTypesInSchema(
             const typeRefs = await makeTypesFromCases(cases, kind);
             let unionAttributes = makeTypeAttributesInferred(typeAttributes);
             if (kind === "oneOf") {
+                unionAttributes = combineTypeAttributes(
+                    "union",
+                    unionAttributes,
+                    jsonSchemaOneOfTypeAttributeKind.makeAttributes(true),
+                );
                 forEachProducedAttribute(
                     cases as JSONSchema[],
                     ({ forType, forUnion, forCases }) => {

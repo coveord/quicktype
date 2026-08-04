@@ -1,0 +1,32 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Value",
+    "oneOf": [
+        {
+            "title": "StringValue",
+            "type": "object",
+            "required": ["type", "value"],
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "string"
+                },
+                "value": { "type": "string" }
+            },
+            "additionalProperties": false
+        },
+        {
+            "title": "NumberValue",
+            "type": "object",
+            "required": ["type", "value"],
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "const": "number"
+                },
+                "value": { "type": "number" }
+            },
+            "additionalProperties": false
+        }
+    ]
+}

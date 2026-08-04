@@ -1,14 +1,23 @@
 import { iterableSome, setFilter } from "collection-utils";
 
 import { emptyTypeAttributes } from "../attributes/TypeAttributes.js";
+import { jsonSchemaOneOfTypeAttributeKind } from "../attributes/JSONSchemaOneOf.js";
 import type { GraphRewriteBuilder } from "../GraphRewriting.js";
 import { messageAssert } from "../Messages.js";
 import { assert } from "../support/Support.js";
-import { IntersectionType, type Type, UnionType } from "../Type/Type.js";
+import {
+    IntersectionType,
+    ObjectType,
+    type Type,
+    UnionType,
+} from "../Type/Type.js";
 import type { StringTypeMapping } from "../Type/TypeBuilderUtils.js";
 import type { TypeGraph } from "../Type/TypeGraph.js";
 import { type TypeRef, derefTypeRef, typeRefIndex } from "../Type/TypeRef.js";
-import { makeGroupsToFlatten } from "../Type/TypeUtils.js";
+import {
+    makeGroupsToFlatten,
+    setOperationMembersRecursively,
+} from "../Type/TypeUtils.js";
 import { UnifyUnionBuilder, unifyTypes } from "../UnifyClasses.js";
 
 export function flattenUnions(
@@ -156,7 +165,19 @@ export function flattenUnions(
         graph.allTypesUnordered(),
         (t) => t instanceof UnionType,
     ) as Set<UnionType>;
-    const nonCanonicalUnions = setFilter(allUnions, (u) => !u.isCanonical);
+    const nonCanonicalUnions = setFilter(
+        allUnions,
+        (u) =>
+            !u.isCanonical &&
+            !(
+                jsonSchemaOneOfTypeAttributeKind.tryGetInAttributes(
+                    u.getAttributes(),
+                ) !== undefined &&
+                Array.from(
+                    setOperationMembersRecursively(u, undefined)[0],
+                ).filter((m) => m instanceof ObjectType).length > 1
+            ),
+    );
     let foundIntersection = false;
     const groups = makeGroupsToFlatten(nonCanonicalUnions, (members) => {
         messageAssert(members.size > 0, "IRNoEmptyUnions", {});
